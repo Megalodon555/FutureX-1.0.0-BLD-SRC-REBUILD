@@ -1,0 +1,24 @@
+package dev.futurex.futurex.managers.notification;
+
+import dev.futurex.futurex.mixin.MixinInterface;
+import java.util.ArrayList;
+import java.util.List;
+
+public class NotificationManager implements MixinInterface {
+   public static List<Notification> notifications = new ArrayList<>();
+
+   public static void addNotification(Notification queueNotification) {
+      boolean duplicate = false;
+
+      for (Notification notification : notifications) {
+         if (notification.getMessage().equals(queueNotification.getMessage())) {
+            duplicate = true;
+            break;
+         }
+      }
+
+      if (!duplicate) {
+         notifications.add(queueNotification);
+      }
+   }
+}

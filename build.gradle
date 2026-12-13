@@ -1,0 +1,72 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.197'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+
+group = 'dev.futurex'
+version = '1.0.0'
+archivesBaseName = 'FutureX'
+
+sourceCompatibility = targetCompatibility = JavaVersion.VERSION_1_8
+
+minecraft {
+
+    mappings channel: 'snapshot', version: 'srg-identity-1.12.2'
+    accessTransformer = file('src/main/resources/META-INF/futurex_at.cfg')
+}
+
+repositories {
+
+    maven {
+        url = uri('gradle/mappings')
+        metadataSources { artifact() }
+        content { includeModule('de.oceanlabs.mcp', 'mcp_snapshot') }
+    }
+    mavenCentral()
+}
+
+def bundledRuntime = file('libs/futurex-runtime.jar')
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2864'
+    implementation files(bundledRuntime)
+}
+
+compileJava {
+    options.encoding = 'UTF-8'
+
+    options.compilerArgs += ['-proc:none']
+}
+
+tasks.matching { it.name == 'reobfJar' }.configureEach {
+    enabled = false
+}
+
+jar {
+    inputs.file(bundledRuntime)
+
+    from(zipTree(bundledRuntime)) {
+        exclude 'darwin/libdiscord-rpc.dylib'
+        exclude 'linux-x86-64/libdiscord-rpc.so'
+        exclude 'win32-x86/discord-rpc.dll'
+        exclude 'win32-x86-64/discord-rpc.dll'
+    }
+    manifest {
+        attributes(
+            'TweakOrder': '0',
+            'MixinConfigs': 'mixins.futurex.json,mixins.baritone.json',
+            'FMLCorePluginContainsFMLMod': 'true',
+            'FMLAT': 'futurex_at.cfg',
+            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
+            'ForceLoadAsMod': 'true',
+            'FMLCorePlugin': 'dev.futurex.futurex.mixin.MixinLoader'
+        )
+    }
+}
